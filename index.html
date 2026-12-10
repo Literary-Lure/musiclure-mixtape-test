@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3-band mixtape</title>
+<meta name="claude:search" content="Pick three favorite bands and hear their best-known songs woven into one mixtape in release-date order, played right on the page in a small YouTube player. Year dividers show when your bands put out songs in the same year, and a summary card sums up the years your mix covers. Dark music-site style with green, cyan and pink accents, also called a release-order playlist or music timeline mixtape.">
+<meta name="description" content="Pick 3 bands. Hear their best songs mixed together in the order they came out, without leaving the page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a friend making you a mixtape, warm and quick
+   IDEA   a cassette J-card track list, three bands braided by year
+   PICTURE the live track list itself, with a small player docked below
+   COLOUR and TYPE  MusicLure night palette, band 1 green, band 2 cyan, band 3 pink, gold for picks
+   LAYOUT one column, chips, then the mix, then the summary card */
+:root{color-scheme:light dark;
+--bg:light-dark(#F6F5F0,#0A0A10);--panel:light-dark(#FFFFFF,#12121A);--ink:light-dark(#14141C,#F2F2EE);
+--mute:light-dark(#55556A,#A3A3B5);--line:light-dark(#DCDCE3,#23232E);
+--g:light-dark(#0F8A47,#57EB90);--c:light-dark(#0A7F93,#3EE6FF);--p:light-dark(#C21C70,#FF4DA6);--y:light-dark(#A86A00,#FDBE45);--on:light-dark(#FFFFFF,#0A0A10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Instrument Sans',system-ui,sans-serif;overflow-x:clip}
+body.docked{padding-bottom:232px}
+a{color:var(--g)}
+.wrap{max-width:760px;margin:0 auto;padding:clamp(20px,4vw,48px) max(5vw,16px) 64px}
+.d{font-family:'Bricolage Grotesque',sans-serif;font-variation-settings:'wdth' 75;font-weight:800;letter-spacing:-.02em;line-height:.95}
+h1{margin:0;font-size:clamp(48px,11vw,84px);text-wrap:balance}
+h1 span{display:block;color:var(--g);font-size:.6em}
+.lede{font-size:17px;max-width:62ch;margin:16px 0 0}
+h2.step{font-size:30px;margin:32px 0 6px}
+.hint{font-size:14px;color:var(--mute);margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:999px;background:var(--panel);font:inherit;font-weight:600;color:var(--ink);cursor:pointer}
+.chip i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.chip[aria-pressed=true]{border-color:var(--k);color:var(--k)}
+.chip[aria-pressed=true] i{background:var(--k)}
+.chip:disabled{opacity:.45;cursor:not-allowed}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;width:100%;margin:20px 0 4px;border:0;border-radius:999px;background:var(--g);color:var(--on);font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.go:disabled{background:var(--line);color:var(--mute);cursor:not-allowed}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:18px 0}
+.sum b{display:block;font-size:clamp(30px,7vw,42px)}
+.sum span{font-size:13px;color:var(--mute)}
+ol{list-style:none;margin:0;padding:0}
+.yr{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;padding:22px 0 6px;border-bottom:3px solid var(--line)}
+.yr h3{margin:0;font-size:34px}
+.yr .same{font-size:12px;border-radius:999px;padding:1px 10px;background:var(--y);color:var(--on);font-weight:700}
+.song{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.song .pl{width:44px;height:44px;border-radius:50%;border:2px solid var(--k);background:none;color:var(--k);cursor:pointer;display:grid;place-items:center}
+.song .pl svg{width:16px;height:16px}
+.song.now{background:linear-gradient(90deg,color-mix(in srgb,var(--k) 14%,transparent),transparent)}
+.song.now .pl{background:var(--k);color:var(--on)}
+.song h4{margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.15}
+.meta{font-size:13px;color:var(--mute)}
+.meta b{color:var(--k);font-weight:600}
+.flag{font-size:13px;color:var(--p);display:none}
+.song.bad .flag{display:block}.song.bad h4{opacity:.5}
+.pick{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;color:var(--mute)}
+.pick svg{width:18px;height:18px}
+.pick[aria-pressed=true]{border-color:var(--y);color:var(--y)}
+.pick[aria-pressed=true] path{fill:currentColor}
+.card{margin-top:32px;padding:24px;border-radius:16px;background:var(--panel);border:2px solid var(--g)}
+.card h2{margin:0 0 8px;font-size:36px;color:var(--g)}
+.card p{margin:6px 0}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;font:inherit;cursor:pointer;font-weight:600}
+.btn.pri{background:var(--g);border-color:var(--g);color:var(--on)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.dock{position:fixed;left:0;right:0;bottom:0;display:none;background:var(--panel);border-top:2px solid var(--k,var(--g));z-index:5}
+.dock.on{display:block}
+.dock .in{max-width:760px;margin:0 auto;display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;padding:8px max(2vw,8px)}
+#yt{width:200px;height:200px;background:#000;border-radius:8px;overflow:hidden}
+#yt iframe{width:200px;height:200px;display:block}
+.dock h4{margin:4px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-size:20px;line-height:1.15}
+.dock .meta{margin-top:2px}
+.dock .row{margin-top:10px;gap:8px}
+.dock .btn{padding:0 14px}
+.dock .msg{font-size:13px;color:var(--mute);margin-top:8px}
+.foot{margin-top:40px;font-size:13px;color:var(--mute)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2px}
+.empty{padding:28px 0;color:var(--mute)}
+@media(max-width:520px){.dock .in{gap:10px}.dock h4{font-size:17px}.dock .btn{padding:0 10px}.song h4{font-size:18px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1 class="d">Your 3-band <span>mixtape</span></h1>
+<p class="lede">Pick three bands you love. We weave their best-known songs into one mix, in the order they came out, and play it right here. You hear who was putting out what in the same years, one song after another.</p>
+
+<h2 class="d step">Pick 3 bands</h2>
+<p class="hint" id="pickHint">0 of 3 picked</p>
+<div class="chips" id="chips"></div>
+<button class="go" id="build" disabled>Make my mixtape</button>
+
+<section id="mix" hidden>
+<div class="sum" id="sum"></div>
+<button class="go" id="playAll">Play the mix from the top</button>
+<ol id="list"></ol>
+<div class="card" id="card"></div>
+</section>
+
+<p class="foot">Each song plays one exact YouTube upload, chosen ahead of time. Before a song plays, the page checks that YouTube's title and artist match it. If they don't, or the upload won't play here, it skips that song and marks it. Song picks are the bands' best-known singles, sample picks for this test.</p>
+</main>
+
+<div class="dock" id="dock" aria-live="polite">
+<div class="in">
+<div id="yt"></div>
+<div>
+<div class="meta" id="dYear"></div>
+<h4 id="dTitle">Ready</h4>
+<div class="meta" id="dBand"></div>
+<div class="row">
+<button class="btn" id="prev" aria-label="Previous song">Prev</button>
+<button class="btn pri" id="toggle">Pause</button>
+<button class="btn" id="next" aria-label="Next song">Next</button>
+</div>
+<div class="msg" id="dMsg"></div>
+</div>
+</div>
+</div>
+
+<script>
+{
+/* [title, album, release date, YouTube video id, match text if the title differs] */
+const BANDS=[
+{k:'kol',n:'Kings of Leon',m:'kingsofleon',s:[
+["Molly's Chambers","Youth & Young Manhood","2003-08-18","uLaJkbkG5NI"],
+["The Bucket","Aha Shake Heartbreak","2004-11-01","kWaFVvVoj4o"],
+["Sex on Fire","Only by the Night","2008-09-19","RF0HhrwIwp0"],
+["Use Somebody","Only by the Night","2008-09-19","gnhXHvRoUd0"],
+["Supersoaker","Mechanical Bull","2013-09-24","izzY55ACUQo"]]},
+{k:'greenday',n:'Green Day',m:'greenday',s:[
+["Longview","Dookie","1994-02-01","42BBdzzgPNM"],
+["Basket Case","Dookie","1994-02-01","NUTGr5t3MoY"],
+["Good Riddance (Time of Your Life)","Nimrod","1997-10-14","CnQ8N1KacJc","goodriddance"],
+["American Idiot","American Idiot","2004-09-21","Ee_uujKuJMI"],
+["Boulevard of Broken Dreams","American Idiot","2004-09-21","Soa3gO7tL-c"]]},
+{k:'weezer',n:'Weezer',m:'weezer',s:[
+["Buddy Holly","Weezer (Blue Album)","1994-05-10","kemivUKb4f4"],
+["Say It Ain't So","Weezer (Blue Album)","1994-05-10","ENXvZ9YRjbo"],
+["Hash Pipe","Weezer (Green Album)","2001-05-15","_9BGLtqqkVI"],
+["Island in the Sun","Weezer (Green Album)","2001-05-15","erG5rgNYSdk"],
+["Beverly Hills","Make Believe","2005-05-10","HL_WvOly7mY"]]},
+{k:'foo',n:'Foo Fighters',m:'foofighters',s:[
+["My Hero","The Colour and the Shape","1997-05-20","EqWRaAF6_WY"],
+["Everlong","The Colour and the Shape","1997-05-20","eBG7P-K-r1Y"],
+["Learn to Fly","There Is Nothing Left to Lose","1999-11-02","1VQ_3sBZEm0"],
+["Best of You","In Your Honor","2005-06-14","h_L4Rixya64"],
+["The Pretender","Echoes, Silence, Patience & Grace","2007-09-25","SBjQ9tuuTJQ"]]},
+{k:'killers',n:'The Killers',m:'killers',s:[
+["Mr. Brightside","Hot Fuss","2004-06-07","gGdGFtwCNBE"],
+["Somebody Told Me","Hot Fuss","2004-06-07","Y5fBdpreJiU"],
+["When You Were Young","Sam's Town","2006-10-02","ff0oWESdmH0"],
+["Read My Mind","Sam's Town","2006-10-02","fAxNdySidSg"],
+["Human","Day & Age","2008-11-24","RIZdjT1472Y"]]},
+{k:'paramore',n:'Paramore',m:'paramore',s:[
+["That's What You Get","Riot!","2007-06-12","1kz6hNDlEEg"],
+["Misery Business","Riot!","2007-06-12","aCyGvGEtOwc"],
+["Decode","Twilight soundtrack","2008-11-04","RvnkAtWcKYg"],
+["Ain't It Fun","Paramore","2013-04-05","EFEmTsfFL5A"],
+["Hard Times","After Laughter","2017-05-12","AEB6ibtdPZc"]]},
+{k:'arctic',n:'Arctic Monkeys',m:'arcticmonkeys',s:[
+["I Bet You Look Good on the Dancefloor","Whatever People Say I Am, That's What I'm Not","2006-01-23","pK7egZaT3hs"],
+["Fluorescent Adolescent","Favourite Worst Nightmare","2007-04-23","ma9I9VBKPiw"],
+["505","Favourite Worst Nightmare","2007-04-23","jlyG-PFgueM"],
+["Do I Wanna Know?","AM","2013-09-09","bpOSxM0rNPM"],
+["R U Mine?","AM","2013-09-09","VQH8ZTgna3Q"]]},
+{k:'rhcp',n:'Red Hot Chili Peppers',m:'redhotchilipeppers',s:[
+["Give It Away","Blood Sugar Sex Magik","1991-09-24","Mr_uHJPUlO8"],
+["Under the Bridge","Blood Sugar Sex Magik","1991-09-24","GLvohMXgcBo"],
+["Scar Tissue","Californication","1999-06-08","mzJj5-lubeM"],
+["Californication","Californication","1999-06-08","YlUKcNNmywk"],
+["Can't Stop","By the Way","2002-07-09","8DyziWtkfBw"]]}];
+const SLOT=['var(--g)','var(--c)','var(--p)'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]/g,'');
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let picked=[],mix=[],cur=-1,player=null,apiState='idle',checked={},picks=store.get('ml-mix-picks-v1',{});
+const PLAY='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z" fill="currentColor"/></svg>';
+const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+
+function drawChips(){
+  $('chips').innerHTML=BANDS.map(b=>{const i=picked.indexOf(b.k);const on=i>-1;
+    return `<button class="chip" data-k="${b.k}" aria-pressed="${on}" ${!on&&picked.length>=3?'disabled':''} style="--k:${on?SLOT[i]:'var(--line)'}"><i></i>${esc(b.n)}</button>`}).join('');
+  $('pickHint').textContent=picked.length+' of 3 picked'+(picked.length===3?'. Ready.':'');
+  $('build').disabled=picked.length<2;
+  $('build').textContent=picked.length===2?'Make my mixtape with 2 bands':'Make my mixtape';
+}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const k=b.dataset.k;
+  picked=picked.includes(k)?picked.filter(x=>x!==k):picked.length<3?[...picked,k]:picked;drawChips()});
+
+function build(){
+  mix=[];picked.forEach((k,slot)=>{const b=BANDS.find(x=>x.k===k);
+    b.s.forEach((s,i)=>mix.push({t:s[0],al:s[1],dt:s[2],id:s[3],mt:s[4]||s[0],band:b.n,bm:b.m,slot,ord:i}))});
+  mix.sort((a,b)=>a.dt.localeCompare(b.dt)||a.slot-b.slot||a.ord-b.ord);
+  mix.forEach((s,i)=>s.i=i);
+  const years={};mix.forEach(s=>{const y=s.dt.slice(0,4);(years[y]=years[y]||[]).push(s)});
+  let html='';
+  for(const y of Object.keys(years)){const ss=years[y];const bands=new Set(ss.map(s=>s.slot));
+    html+=`<li class="yr"><h3 class="d">${y}</h3>${bands.size>1?'<span class="same">Same year</span>':''}</li>`;
+    html+=ss.map(s=>`<li class="song${checked[s.id]===false?' bad':''}" id="s${s.i}" style="--k:${SLOT[s.slot]}">
+      <button class="pl" data-i="${s.i}" aria-label="Play ${esc(s.t)}">${PLAY}</button>
+      <div><h4>${esc(s.t)}</h4><div class="meta"><b>${esc(s.band)}</b> · ${esc(s.al)} · ${fmt(s.dt)}</div>
+      <div class="flag">Skipped. YouTube didn't confirm this exact song, so we didn't play it. <a href="https://www.youtube.com/watch?v=${esc(s.id)}" target="_blank" rel="noopener">See the upload</a></div></div>
+      <button class="pick" data-id="${esc(s.id)}" aria-pressed="${!!picks[s.id]}" aria-label="My pick: ${esc(s.t)}">${STAR}</button></li>`).join('');
+  }
+  $('list').innerHTML=html;
+  const y0=+mix[0].dt.slice(0,4),y1=+mix[mix.length-1].dt.slice(0,4);
+  $('sum').innerHTML=`<div><b class="d" style="color:var(--g)">${mix.length}</b><span>Songs from ${picked.length} bands</span></div>
+    <div><b class="d" style="color:var(--c)">${y1-y0}</b><span>Years, ${y0} to ${y1}</span></div>
+    <div><b class="d" style="color:var(--p)">${Object.values(years).filter(ss=>new Set(ss.map(s=>s.slot)).size>1).length}</b><span>Years they overlap</span></div>`;
+  drawCard(years,y0,y1);
+  $('mix').hidden=false;
+  try{history.replaceState(null,'','#'+picked.join('-'))}catch(e){location.hash=picked.join('-')}
+  $('mix').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function fmt(d){const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})}
+function drawCard(years,y0,y1){
+  const names=picked.map(k=>BANDS.find(b=>b.k===k).n);
+  const clash=Object.entries(years).find(([y,ss])=>new Set(ss.map(s=>s.slot)).size>1);
+  let line='';
+  if(clash){const[y,ss]=clash;const a=ss[0],b=ss.find(s=>s.slot!==a.slot);line=`In ${y}, ${a.band} put out “${a.t}” and ${b.band} put out “${b.t}.”`}
+  const text=`My MusicLure mixtape: ${names.join(', ')}. ${mix.length} songs covering ${y1-y0} years of music, ${y0} to ${y1}. ${line}`.trim();
+  $('card').innerHTML=`<h2 class="d">Your mix in one line</h2><p>${names.map((n,i)=>`<b style="color:${SLOT[i]}">${esc(n)}</b>`).join(', ')}</p>
+    <p>${mix.length} songs covering <b>${y1-y0} years</b> of music, ${y0} to ${y1}.</p>${line?`<p>${esc(line)}</p>`:''}
+    <div class="row"><button class="btn pri" id="copy">Copy to share</button><span class="meta" id="copied" aria-live="polite"></span></div>`;
+  $('copy').onclick=async()=>{try{await navigator.clipboard.writeText(text+' '+location.href);$('copied').textContent='Copied'}catch(e){$('copied').textContent='Copy blocked here. Select the text above instead.'}};
+}
+$('build').onclick=build;
+
+/* player */
+function loadApi(){
+  if(apiState!=='idle')return;apiState='loading';
+  window.onYouTubeIframeAPIReady=()=>{apiState='ready';player=new YT.Player('yt',{width:200,height:200,playerVars:{playsinline:1,rel:0,modestbranding:1},
+    events:{onReady:()=>{if(cur>-1)player.loadVideoById(mix[cur].id)},onStateChange:onState,onError:onErr}})};
+  const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';
+  s.onerror=()=>{apiState='failed';$('dMsg').textContent='The YouTube player could not load on this page. It needs to run on a real web address.'};
+  document.head.appendChild(s);
+  setTimeout(()=>{if(apiState==='loading')$('dMsg').textContent='The YouTube player is not loading here. Preview pages can block it. It works once the page is on your site.'},6000);
+}
+function play(i){
+  if(i<0||i>=mix.length){stopDock('End of your mix');return}
+  cur=i;const s=mix[i];
+  document.querySelectorAll('.song.now').forEach(e=>e.classList.remove('now'));
+  const row=$('s'+i);if(row){row.classList.add('now');row.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  $('dock').classList.add('on');document.body.classList.add('docked');
+  $('dock').style.setProperty('--k',SLOT[s.slot]);
+  $('dYear').textContent=s.dt.slice(0,4)+' · song '+(i+1)+' of '+mix.length;
+  $('dTitle').textContent=s.t;$('dBand').textContent=s.band+' · '+s.al;$('dMsg').textContent='';
+  $('toggle').textContent='Pause';
+  if(apiState==='ready'&&player&&player.loadVideoById)player.loadVideoById(s.id);else loadApi();
+}
+function verify(){
+  const s=mix[cur];if(!s||checked[s.id]!==undefined)return checked[s?.id]!==false;
+  const d=player.getVideoData?player.getVideoData():{};
+  if(!d||!d.title)return true;
+  const t=norm(d.title),a=norm(d.author);
+  const ok=(t.includes(s.bm)||a.includes(s.bm))&&t.includes(norm(s.mt));
+  checked[s.id]=ok;
+  if(!ok)skip(s,'YouTube says this upload is “'+d.title+'”, which is not the song we meant.');
+  return ok;
+}
+function skip(s,why){const r=$('s'+s.i);if(r)r.classList.add('bad');$('dMsg').textContent='Skipped “'+s.t+'.” '+why;
+  try{player.stopVideo()}catch(e){}setTimeout(()=>{if(mix[cur]===s)play(cur+1)},1800)}
+function onState(e){
+  if(e.data===YT.PlayerState.PLAYING){verify();$('toggle').textContent='Pause'}
+  else if(e.data===YT.PlayerState.PAUSED)$('toggle').textContent='Play';
+  else if(e.data===YT.PlayerState.ENDED)play(cur+1);
+}
+function onErr(e){const s=mix[cur];if(!s)return;checked[s.id]=false;
+  skip(s,e.data===101||e.data===150?'The owner doesn’t allow this upload to play on other sites.':'This upload is not available.')}
+function stopDock(msg){$('dMsg').textContent=msg;try{player.stopVideo()}catch(e){}$('toggle').textContent='Play'}
+$('list').addEventListener('click',e=>{
+  const p=e.target.closest('.pl');if(p){play(+p.dataset.i);return}
+  const k=e.target.closest('.pick');if(k){const id=k.dataset.id;picks[id]=!picks[id];if(!picks[id])delete picks[id];store.set('ml-mix-picks-v1',picks);k.setAttribute('aria-pressed',!!picks[id])}
+});
+$('playAll').onclick=()=>play(0);
+$('next').onclick=()=>play(cur+1);
+$('prev').onclick=()=>play(Math.max(0,cur-1));
+$('toggle').onclick=()=>{if(!player||!player.getPlayerState){if(cur>-1)play(cur);return}
+  const st=player.getPlayerState();if(st===1){player.pauseVideo()}else if(st===0||st===5||st===-1){play(cur)}else player.playVideo()};
+
+/* start from a shared link like #kol-weezer-greenday */
+function fromHash(){const ks=location.hash.slice(1).split('-').filter(k=>BANDS.some(b=>b.k===k)).slice(0,3);
+  if(ks.length>=2){picked=ks;drawChips();build()}else drawChips()}
+fromHash();
+}
+</script>
+</body>
+</html>
