@@ -85,7 +85,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2
 <body>
 <main class="wrap">
 <h1 class="d">Your 3-band <span>mixtape</span></h1>
-<p class="lede">Pick three bands you love. We weave their best-known songs into one mix, in the order they came out, and play it right here. You hear who was putting out what in the same years, one song after another.</p>
+<p class="lede">Pick three bands you love. We weave their six most played songs into one mix, in the order they came out, and play it right here. You hear who was putting out what in the same years, one song after another.</p>
 
 <h2 class="d step">Pick 3 bands</h2>
 <p class="hint" id="pickHint">0 of 3 picked</p>
@@ -99,7 +99,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2
 <div class="card" id="card"></div>
 </section>
 
-<p class="foot">Each song plays one exact YouTube upload, chosen ahead of time. Before a song plays, the page checks that YouTube's title and artist match it. If they don't, or the upload won't play here, it skips that song and marks it. Song picks are the bands' best-known singles, sample picks for this test.</p>
+<p class="foot">Each song plays one exact YouTube upload, chosen ahead of time. Before a song plays, the page checks that YouTube's title and artist match it. If they don't, or the upload won't play here, it skips that song and marks it. Each band's six songs are its most played across its whole career, by listen counts from <a href="https://listenbrainz.org">ListenBrainz</a>. Release dates come from <a href="https://www.wikidata.org">Wikidata</a> and <a href="https://musicbrainz.org">MusicBrainz</a>. Song counts checked December 2026.</p>
 </main>
 
 <div class="dock" id="dock" aria-live="polite">
@@ -124,53 +124,61 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--c);outline-offset:2
 /* [title, album, release date, YouTube video id, match text if the title differs] */
 const BANDS=[
 {k:'kol',n:'Kings of Leon',m:'kingsofleon',s:[
-["Molly's Chambers","Youth & Young Manhood","2003-08-18","uLaJkbkG5NI"],
-["The Bucket","Aha Shake Heartbreak","2004-11-01","kWaFVvVoj4o"],
-["Sex on Fire","Only by the Night","2008-09-19","RF0HhrwIwp0"],
-["Use Somebody","Only by the Night","2008-09-19","gnhXHvRoUd0"],
-["Supersoaker","Mechanical Bull","2013-09-24","izzY55ACUQo"]]},
+["Sex on Fire", "Only by the Night", "2008-09-19", "EOjm4SEDMu8"],
+["Closer", "Only by the Night", "2008-09-19", "K-5mcoaPc_U"],
+["Revelry", "Only by the Night", "2008-09-19", "7MU2dHvAmYA"],
+["Manhattan", "Only by the Night", "2008-09-19", "GnE7iHhNBUk"],
+["Notion", "Only by the Night", "2008-09-19", "t8y2ZX3Ij0Q"],
+["Be Somebody", "Only by the Night", "2008-09-19", "fB_KpO--R8M"]]},
 {k:'greenday',n:'Green Day',m:'greenday',s:[
-["Longview","Dookie","1994-02-01","42BBdzzgPNM"],
-["Basket Case","Dookie","1994-02-01","NUTGr5t3MoY"],
-["Good Riddance (Time of Your Life)","Nimrod","1997-10-14","CnQ8N1KacJc","goodriddance"],
-["American Idiot","American Idiot","2004-09-21","Ee_uujKuJMI"],
-["Boulevard of Broken Dreams","American Idiot","2004-09-21","Soa3gO7tL-c"]]},
+["Basket Case", "Dookie", "1994-02-01", "gS86jipcKzw"],
+["Boulevard of Broken Dreams", "American Idiot", "2004-09-21", "gYCTXzOTnXg"],
+["American Idiot", "American Idiot", "2004-09-21", "Ee_uujKuJMI"],
+["Wake Me Up When September Ends", "American Idiot", "2004-09-21", "ulRXvH8VOl8"],
+["Holiday", "American Idiot", "2004-09-21", "KIxU5caGD6c"],
+["21 Guns", "21st Century Breakdown", "2009-05-15", "r00ikilDxW4"]]},
 {k:'weezer',n:'Weezer',m:'weezer',s:[
-["Buddy Holly","Weezer (Blue Album)","1994-05-10","kemivUKb4f4"],
-["Say It Ain't So","Weezer (Blue Album)","1994-05-10","ENXvZ9YRjbo"],
-["Hash Pipe","Weezer (Green Album)","2001-05-15","_9BGLtqqkVI"],
-["Island in the Sun","Weezer (Green Album)","2001-05-15","erG5rgNYSdk"],
-["Beverly Hills","Make Believe","2005-05-10","HL_WvOly7mY"]]},
+["Buddy Holly", "Weezer (Blue Album)", "1994-05-10", "cQzMHhRCTYw"],
+["Say It Ain't So", "Weezer (Blue Album)", "1994-05-10", "4neXNZyChkY"],
+["My Name Is Jonas", "Weezer (Blue Album)", "1994-05-10", "wxlfkFMjLZc"],
+["El Scorcho", "Pinkerton", "1996-09-24", "9Asco6xgp_k"],
+["Island in the Sun", "Weezer (Green Album)", "2001-05-15", "beX-9wW5rL0"],
+["Beverly Hills", "Make Believe", "2005-05-10", "BBZrELBT8sI"]]},
 {k:'foo',n:'Foo Fighters',m:'foofighters',s:[
-["My Hero","The Colour and the Shape","1997-05-20","EqWRaAF6_WY"],
-["Everlong","The Colour and the Shape","1997-05-20","eBG7P-K-r1Y"],
-["Learn to Fly","There Is Nothing Left to Lose","1999-11-02","1VQ_3sBZEm0"],
-["Best of You","In Your Honor","2005-06-14","h_L4Rixya64"],
-["The Pretender","Echoes, Silence, Patience & Grace","2007-09-25","SBjQ9tuuTJQ"]]},
+["Everlong", "The Colour and the Shape", "1997-05-20", "8tq2NGmK9HY"],
+["My Hero", "The Colour and the Shape", "1997-05-20", "V_DI4mhrY64"],
+["Learn to Fly", "There Is Nothing Left to Lose", "1999-11-01", "zF_pLiKSdKA"],
+["All My Life", "One by One", "2002-10-22", "I5bmvNvpstU"],
+["Best of You", "In Your Honor", "2005-06-14", "L6SIgRlijmU"],
+["The Pretender", "Echoes, Silence, Patience & Grace", "2007-09-25", "ezRtSWOHQBo"]]},
 {k:'killers',n:'The Killers',m:'killers',s:[
-["Mr. Brightside","Hot Fuss","2004-06-07","gGdGFtwCNBE"],
-["Somebody Told Me","Hot Fuss","2004-06-07","Y5fBdpreJiU"],
-["When You Were Young","Sam's Town","2006-10-02","ff0oWESdmH0"],
-["Read My Mind","Sam's Town","2006-10-02","fAxNdySidSg"],
-["Human","Day & Age","2008-11-24","RIZdjT1472Y"]]},
+["Mr. Brightside", "Hot Fuss", "2004-06-07", "m2zUrruKjDQ"],
+["Somebody Told Me", "Hot Fuss", "2004-06-07", "liRMxUT8A2c"],
+["All These Things That I've Done", "Hot Fuss", "2004-06-07", "AUAxlOfw2O0"],
+["Smile Like You Mean It", "Hot Fuss", "2004-06-07", "7lciM0tki7M"],
+["When You Were Young", "Sam's Town", "2006-10-02", "SzHKGiJ5fTA"],
+["Human", "Day & Age", "2008-11-24", "AnznGpSE6e0"]]},
 {k:'paramore',n:'Paramore',m:'paramore',s:[
-["That's What You Get","Riot!","2007-06-12","1kz6hNDlEEg"],
-["Misery Business","Riot!","2007-06-12","aCyGvGEtOwc"],
-["Decode","Twilight soundtrack","2008-11-04","RvnkAtWcKYg"],
-["Ain't It Fun","Paramore","2013-04-05","EFEmTsfFL5A"],
-["Hard Times","After Laughter","2017-05-12","AEB6ibtdPZc"]]},
+["Misery Business", "Riot!", "2007-06-12", "aCyGvGEtOwc"],
+["crushcrushcrush", "Riot!", "2007-06-12", "ei8hPkyJ0bU"],
+["That's What You Get", "Riot!", "2007-06-12", "aVbdEnIolPo"],
+["Decode", "Twilight soundtrack", "2008-10-28", "RvnkAtWcKYg"],
+["Ignorance", "Brand New Eyes", "2009-09-25", "kvZWsJbgEkg"],
+["The Only Exception", "Brand New Eyes", "2009-09-25", "ChXcD6Z4uvQ"]]},
 {k:'arctic',n:'Arctic Monkeys',m:'arcticmonkeys',s:[
-["I Bet You Look Good on the Dancefloor","Whatever People Say I Am, That's What I'm Not","2006-01-23","pK7egZaT3hs"],
-["Fluorescent Adolescent","Favourite Worst Nightmare","2007-04-23","ma9I9VBKPiw"],
-["505","Favourite Worst Nightmare","2007-04-23","jlyG-PFgueM"],
-["Do I Wanna Know?","AM","2013-09-09","bpOSxM0rNPM"],
-["R U Mine?","AM","2013-09-09","VQH8ZTgna3Q"]]},
+["I Bet You Look Good on the Dancefloor", "Whatever People Say I Am, That's What I'm Not", "2006-01-26", "CYpn8yUnX_c"],
+["When the Sun Goes Down", "Whatever People Say I Am, That's What I'm Not", "2006-01-26", "zr0p6qqtlcw"],
+["Mardy Bum", "Whatever People Say I Am, That's What I'm Not", "2006-01-26", "dO368WjwyFs"],
+["Fake Tales of San Francisco", "Whatever People Say I Am, That's What I'm Not", "2006-01-26", "rMIGONn-Gxk"],
+["Fluorescent Adolescent", "Favourite Worst Nightmare", "2007-04-18", "Th8v0EZiDik"],
+["Teddy Picker", "Favourite Worst Nightmare", "2007-04-18", "VredAgNScOw"]]},
 {k:'rhcp',n:'Red Hot Chili Peppers',m:'redhotchilipeppers',s:[
-["Give It Away","Blood Sugar Sex Magik","1991-09-24","Mr_uHJPUlO8"],
-["Under the Bridge","Blood Sugar Sex Magik","1991-09-24","GLvohMXgcBo"],
-["Scar Tissue","Californication","1999-06-08","mzJj5-lubeM"],
-["Californication","Californication","1999-06-08","YlUKcNNmywk"],
-["Can't Stop","By the Way","2002-07-09","8DyziWtkfBw"]]}];
+["Under the Bridge", "Blood Sugar Sex Magik", "1991-09-24", "4UnU3r0M3zg"],
+["Californication", "Californication", "1999-06-07", "OtXiwSCq99Q"],
+["Otherside", "Californication", "1999-06-07", "8901V1M5lDk"],
+["Scar Tissue", "Californication", "1999-06-07", "U7k2qv8KTDI"],
+["By the Way", "By the Way", "2002-07-09", "O-A7It0bZ2w"],
+["Snow (Hey Oh)", "Stadium Arcadium", "2006-05-09", "s6GIT4RhFv0"]]}];
 const SLOT=['var(--g)','var(--c)','var(--p)'];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
